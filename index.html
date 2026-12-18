@@ -1,0 +1,471 @@
+<!doctype html>
+<html lang="en" data-drift="on">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Happy birthday, friend</title>
+  <meta name="description" content="A little birthday page: blow out the candles and make a wish." />
+  <meta name="theme-color" content="#faf1e4" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23e4572e'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,900;1,9..144,400;1,9..144,600&display=swap" rel="stylesheet" />
+  <style>
+    /* A birthday card on a warm desk: paper + ink, one teal, one ribbon-coral accent. */
+    :root {
+      color-scheme: light;
+      --paper: #faf1e4;
+      --ink: #33261d;
+      --teal: #256d85;
+      --coral: #e4572e;
+      --coral-deep: #b23a16;   /* same ribbon, shaded — used for text so it passes AA on paper */
+      --coral-soft: #f2a65a;
+      --cream: #fff6e8;
+      --flame-hi: #ffd166;
+      --ease-out: cubic-bezier(0.2, 0.7, 0.3, 1);
+      --ease-back: cubic-bezier(0.2, 1.4, 0.4, 1);
+    }
+
+    * { box-sizing: border-box; }
+
+    ::selection { background: var(--coral-soft); color: var(--ink); }
+
+    body {
+      margin: 0;
+      position: relative;
+      min-height: 100svh;
+      background: var(--paper);
+      color: var(--ink);
+      font-family: 'Fraunces', Georgia, 'Times New Roman', serif;
+      font-optical-sizing: auto;
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Decorations sit behind the content. */
+    .bunting, .balloons { position: absolute; pointer-events: none; z-index: 0; }
+    main {
+      position: relative; z-index: 1;
+      max-width: 44rem; margin-inline: auto;
+      padding: clamp(3.5rem, 9vh, 6rem) 1.25rem 3rem;
+    }
+
+    .bunting { top: 0; left: 0; right: 0; }
+    .bunting svg {
+      display: block; width: 100%; height: auto; max-height: 110px;
+      transform-origin: 50% 0; rotate: 0deg;
+    }
+
+    .balloons { inset: 0; overflow: hidden; }
+    .balloon { position: absolute; height: auto; translate: 0 0; rotate: 0deg; }
+    .balloon.b1 { left: 6%;  top: 14%; width: 60px; --d: 0.15s; --t: 9s; }
+    .balloon.b2 { left: 12%; top: 48%; width: 46px; --d: 0.35s; --t: 10.5s; }
+    .balloon.b3 { right: 7%; top: 18%; width: 66px; --d: 0.25s; --t: 8.5s; }
+    .balloon.b4 { right: 13%; top: 52%; width: 48px; --d: 0.45s; --t: 11s; }
+
+    .hero { text-align: center; }
+    .eyebrow {
+      margin: 0 0 0.75rem;
+      font-style: italic; font-weight: 600; font-size: 1.05rem;
+      color: var(--coral-deep);
+    }
+    h1 {
+      margin: 0;
+      font-weight: 900;
+      font-size: clamp(2.7rem, 9vw, 5rem);
+      line-height: 1.04;
+      letter-spacing: -0.015em;
+      text-wrap: balance;
+    }
+    /* The name gets the ribbon treatment: deep coral for contrast, wavy underline for warmth. */
+    #who {
+      color: var(--coral-deep);
+      text-decoration: underline wavy var(--coral) 3px;
+      text-underline-offset: 0.14em;
+    }
+    .sub {
+      margin: 1rem auto 0; max-width: 34ch; font-size: 1.15rem;
+      color: color-mix(in oklab, var(--ink) 82%, var(--paper));
+    }
+
+    .stage { position: relative; margin-top: clamp(2.5rem, 7vh, 4.5rem); text-align: center; }
+    /* Warm light pooling behind the cake — the candle is the light source. */
+    .stage::before {
+      content: ""; position: absolute; z-index: -1;
+      left: 50%; top: 46%; translate: -50% -50%;
+      width: min(620px, 92vw); height: 460px;
+      background: radial-gradient(closest-side, rgb(246 189 96 / 0.3), transparent 72%);
+    }
+
+    .cake { position: relative; width: 240px; margin-inline: auto; }
+
+    .candles {
+      position: relative; z-index: 2;
+      display: flex; justify-content: center; align-items: flex-end;
+      gap: 14px; height: 86px; margin-bottom: -4px;
+    }
+    .candle {
+      --stick-h: 44px;
+      position: relative; width: 34px; height: 84px;
+      padding: 0; border: 0; background: none; cursor: pointer;
+      scale: 1;
+    }
+    .candle:nth-child(2) { --stick-h: 56px; }
+    .candle:nth-child(3) { --stick-h: 48px; }
+    .candle:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; border-radius: 4px; }
+
+    .stick {
+      position: absolute; bottom: 0; left: 50%; translate: -50% 0;
+      width: 12px; height: var(--stick-h);
+      border-radius: 6px 6px 2px 2px;
+      background: repeating-linear-gradient(-55deg, var(--cream) 0 5px, var(--coral) 5px 10px);
+      box-shadow: inset 0 -2px 0 rgb(51 38 29 / 0.15);
+    }
+    .stick::after {  /* the wick */
+      content: ""; position: absolute; top: -5px; left: 50%; translate: -50% 0;
+      width: 2px; height: 6px; background: #5a4632;
+    }
+
+    .flame {
+      position: absolute; bottom: calc(var(--stick-h) + 3px); left: 50%; translate: -50% 0;
+      width: 16px; height: 23px;
+      border-radius: 50% 50% 50% 50% / 62% 62% 38% 38%;
+      background: radial-gradient(circle at 50% 74%, var(--cream) 0 16%, var(--flame-hi) 42%, var(--coral) 80%);
+      filter: drop-shadow(0 0 7px rgb(246 189 96 / 0.7));  /* candlelight, the page's one glow */
+      transform-origin: 50% 100%;
+      scale: 1;
+      transition: scale 0.18s ease, opacity 0.18s ease;
+    }
+    .candle[aria-pressed='false']:hover .flame { scale: 1.14; }
+    .candle[aria-pressed='true'] .flame { scale: 0.2; opacity: 0; }
+
+    .tier { position: relative; border-radius: 12px 12px 8px 8px; }
+    .tier-top { width: 150px; height: 62px; margin-inline: auto; background: var(--teal); z-index: 1; }
+    .tier-bottom { width: 222px; height: 76px; margin: -6px auto 0; background: var(--coral); }
+    .tier::before {  /* frosting cap */
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 16px;
+      border-radius: 12px 12px 0 0; background: var(--cream);
+    }
+    .tier::after {   /* frosting drips, two staggered rows for an uneven hand-piped edge */
+      content: ""; position: absolute; top: 15px; left: 2px; right: 2px; height: 15px;
+      background-image:
+        radial-gradient(9px 12px at 9px -2px, var(--cream) 96%, transparent),
+        radial-gradient(8px 15px at 8px -2px, var(--cream) 96%, transparent);
+      background-size: 26px 15px, 38px 15px;
+      background-repeat: repeat-x;
+    }
+
+    .plate {
+      width: 262px; height: 20px; margin: -10px auto 0;
+      border-radius: 50%; background: var(--cream);
+      box-shadow: 0 10px 22px rgb(51 38 29 / 0.14);
+    }
+
+    .hint {
+      margin: 1.4rem auto 0.35rem; max-width: 40ch; font-size: 0.98rem;
+      color: color-mix(in oklab, var(--ink) 75%, var(--paper));
+    }
+    .status {
+      min-height: 1.6em; margin: 0; font-style: italic; font-weight: 600;
+      color: var(--coral-deep);
+    }
+
+    .wish { margin-top: 1.6rem; }
+    .wish[hidden] { display: none; }
+    .wish-big { margin: 0; font-weight: 900; font-size: 2.1rem; letter-spacing: -0.01em; color: var(--coral-deep); }
+    .wish-sub { margin: 0.35rem 0 1.1rem; color: color-mix(in oklab, var(--ink) 75%, var(--paper)); }
+    .relight {
+      border: 0; border-radius: 10px; padding: 0.8rem 1.4rem;
+      background: var(--coral-deep); color: var(--cream);
+      font: inherit; font-weight: 600; cursor: pointer;
+      translate: 0 0;
+    }
+    .relight:hover { background: #9a3112; }
+    .relight:active { translate: 0 1px; }
+    .relight:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+    .note {
+      position: relative;
+      margin: clamp(3rem, 9vh, 5rem) auto 0; max-width: 36ch;
+      padding: 1.9rem 2.1rem;
+      rotate: -1.4deg;
+      background: var(--cream);
+      border: 1px solid rgb(51 38 29 / 0.09);
+      border-radius: 3px;
+      box-shadow: 0 8px 18px rgb(51 38 29 / 0.1);
+    }
+    .note::before, .note::after {  /* strips of tape holding the note down */
+      content: ""; position: absolute; top: -12px;
+      width: 78px; height: 24px; background: rgb(228 87 46 / 0.32);
+    }
+    .note::before { left: 8%; rotate: -4deg; }
+    .note::after { right: 8%; rotate: 3deg; }
+    .note p { margin: 0; }
+    .note .sig { margin-top: 0.9rem; font-style: italic; color: color-mix(in oklab, var(--ink) 70%, var(--paper)); }
+
+    .site-foot {
+      margin-top: clamp(3rem, 9vh, 5rem); padding-bottom: 1rem;
+      display: grid; justify-items: center; gap: 0.9rem;
+    }
+    .site-foot p { margin: 0; font-size: 0.9rem; color: color-mix(in oklab, var(--ink) 60%, var(--paper)); }
+    .drift-toggle {
+      font: inherit; font-size: 0.92rem; font-weight: 600; color: var(--ink);
+      background: none; border: 1.5px solid rgb(51 38 29 / 0.45); border-radius: 9px;
+      padding: 0.5rem 0.95rem; cursor: pointer;
+    }
+    .drift-toggle:hover { border-color: var(--ink); }
+    .drift-toggle:focus-visible { outline: 3px solid var(--coral-deep); outline-offset: 3px; }
+
+    #confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 50; }
+    .confetto { position: absolute; width: 9px; height: 13px; border-radius: 2px; translate: 0 0; rotate: 0deg; }
+    .confetto.round { width: 10px; height: 10px; border-radius: 50%; }
+
+    @media (max-width: 620px) {
+      .balloon.b2, .balloon.b4 { display: none; }
+      .balloon { width: 48px; }
+      .note { rotate: -1deg; padding: 1.5rem 1.4rem; }
+    }
+
+    /* Motion: short entrance only, all compositor work (opacity + individual transforms).
+       Ambient motion runs only while [data-drift=on] and never for reduced-motion users. */
+    @media (prefers-reduced-motion: no-preference) {
+      .hero > * { animation: rise 0.6s var(--ease-out) both; }
+      .hero > :nth-child(2) { animation-delay: 0.08s; }
+      .hero > :nth-child(3) { animation-delay: 0.16s; }
+      .candle { animation: pop 0.5s var(--ease-back) both; animation-delay: calc(0.45s + var(--i) * 0.12s); }
+      .bunting svg { animation: drop 0.8s var(--ease-out) both; }
+      .balloon { animation: rise-in 1.15s var(--ease-out) both; animation-delay: var(--d, 0.2s); }
+      .wish.show { animation: rise 0.5s var(--ease-out) both; }
+
+      [data-drift='on'] .balloon {
+        animation:
+          rise-in 1.15s var(--ease-out) both var(--d, 0.2s),
+          drift var(--t, 9s) ease-in-out calc(var(--d, 0.2s) + 1.2s) infinite alternate;
+      }
+      [data-drift='on'] .flame { animation: flicker 0.32s ease-in-out infinite alternate; }
+      [data-drift='on'] .bunting svg {
+        animation: drop 0.8s var(--ease-out) both, sway 6s ease-in-out 1s infinite alternate;
+      }
+    }
+
+    @keyframes rise    { from { opacity: 0; translate: 0 16px; } to { opacity: 1; translate: 0 0; } }
+    @keyframes pop     { from { opacity: 0; scale: 0.5; } to { opacity: 1; scale: 1; } }
+    @keyframes drop    { from { translate: 0 -110%; } to { translate: 0 0; } }
+    @keyframes rise-in { from { opacity: 0; translate: 0 58vh; } to { opacity: 1; translate: 0 0; } }
+    @keyframes drift   { from { translate: 0 0; rotate: -2deg; } to { translate: 0 -14px; rotate: 2.5deg; } }
+    @keyframes flicker { from { rotate: -2.5deg; translate: -50% 0.5px; } to { rotate: 2deg; translate: -50% -1px; } }
+    @keyframes sway    { from { rotate: -0.8deg; } to { rotate: 0.9deg; } }
+  </style>
+</head>
+<body>
+  <div class="bunting" aria-hidden="true">
+    <svg viewBox="0 0 1200 100" xmlns="http://www.w3.org/2000/svg">
+      <polygon points="83,24 117,24 100,56" fill="var(--coral)" />
+      <polygon points="183,32 217,32 200,64" fill="var(--teal)" />
+      <polygon points="283,38 317,38 300,70" fill="var(--coral-soft)" />
+      <polygon points="383,43 417,43 400,75" fill="var(--coral)" />
+      <polygon points="483,46 517,46 500,78" fill="var(--teal)" />
+      <polygon points="583,46 617,46 600,78" fill="var(--coral-soft)" />
+      <polygon points="683,46 717,46 700,78" fill="var(--coral)" />
+      <polygon points="783,43 817,43 800,75" fill="var(--teal)" />
+      <polygon points="883,38 917,38 900,70" fill="var(--coral-soft)" />
+      <polygon points="983,32 1017,32 1000,64" fill="var(--coral)" />
+      <polygon points="1083,24 1117,24 1100,56" fill="var(--teal)" />
+      <path d="M0 14 Q 600 78 1200 14" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linecap="round" />
+    </svg>
+  </div>
+
+  <div class="balloons" aria-hidden="true">
+    <svg class="balloon b1" viewBox="0 0 60 92" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 3c15 0 25 12 25 28 0 17-14 29-25 34C19 60 5 48 5 31 5 15 15 3 30 3Z" fill="var(--coral)" />
+      <path d="m30 63-4 9h8l-4-9Z" fill="var(--coral)" />
+      <path d="M30 72c-3 7 3 8 0 18" fill="none" stroke="rgb(51 38 29 / 0.5)" stroke-width="1.6" stroke-linecap="round" />
+      <ellipse cx="21" cy="21" rx="6" ry="9" fill="rgb(255 255 255 / 0.4)" transform="rotate(-18 21 21)" />
+    </svg>
+    <svg class="balloon b2" viewBox="0 0 60 92" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 3c15 0 25 12 25 28 0 17-14 29-25 34C19 60 5 48 5 31 5 15 15 3 30 3Z" fill="var(--teal)" />
+      <path d="m30 63-4 9h8l-4-9Z" fill="var(--teal)" />
+      <path d="M30 72c-3 7 3 8 0 18" fill="none" stroke="rgb(51 38 29 / 0.5)" stroke-width="1.6" stroke-linecap="round" />
+      <ellipse cx="21" cy="21" rx="6" ry="9" fill="rgb(255 255 255 / 0.4)" transform="rotate(-18 21 21)" />
+    </svg>
+    <svg class="balloon b3" viewBox="0 0 60 92" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 3c15 0 25 12 25 28 0 17-14 29-25 34C19 60 5 48 5 31 5 15 15 3 30 3Z" fill="var(--coral-soft)" />
+      <path d="m30 63-4 9h8l-4-9Z" fill="var(--coral-soft)" />
+      <path d="M30 72c-3 7 3 8 0 18" fill="none" stroke="rgb(51 38 29 / 0.5)" stroke-width="1.6" stroke-linecap="round" />
+      <ellipse cx="21" cy="21" rx="6" ry="9" fill="rgb(255 255 255 / 0.4)" transform="rotate(-18 21 21)" />
+    </svg>
+    <svg class="balloon b4" viewBox="0 0 60 92" xmlns="http://www.w3.org/2000/svg">
+      <path d="M30 3c15 0 25 12 25 28 0 17-14 29-25 34C19 60 5 48 5 31 5 15 15 3 30 3Z" fill="var(--teal)" />
+      <path d="m30 63-4 9h8l-4-9Z" fill="var(--teal)" />
+      <path d="M30 72c-3 7 3 8 0 18" fill="none" stroke="rgb(51 38 29 / 0.5)" stroke-width="1.6" stroke-linecap="round" />
+      <ellipse cx="21" cy="21" rx="6" ry="9" fill="rgb(255 255 255 / 0.4)" transform="rotate(-18 21 21)" />
+    </svg>
+  </div>
+
+  <main>
+    <header class="hero">
+      <p class="eyebrow">it’s officially your day</p>
+      <h1>Happy birthday, <span id="who">friend</span></h1>
+      <p class="sub" id="subline">Cake first. Questions later.</p>
+    </header>
+
+    <section class="stage">
+      <div class="cake" id="cake" role="group" aria-label="Birthday cake with three candles">
+        <div class="candles" id="candles">
+          <button class="candle" type="button" style="--i: 0" aria-pressed="false" aria-label="Blow out the first candle">
+            <span class="flame" aria-hidden="true"></span>
+            <span class="stick" aria-hidden="true"></span>
+          </button>
+          <button class="candle" type="button" style="--i: 1" aria-pressed="false" aria-label="Blow out the second candle">
+            <span class="flame" aria-hidden="true"></span>
+            <span class="stick" aria-hidden="true"></span>
+          </button>
+          <button class="candle" type="button" style="--i: 2" aria-pressed="false" aria-label="Blow out the third candle">
+            <span class="flame" aria-hidden="true"></span>
+            <span class="stick" aria-hidden="true"></span>
+          </button>
+        </div>
+        <div class="tier tier-top" aria-hidden="true"></div>
+        <div class="tier tier-bottom" aria-hidden="true"></div>
+        <div class="plate" aria-hidden="true"></div>
+      </div>
+
+      <p class="hint" id="hint">Tap a candle to blow it out — all three out means one wish, granted.</p>
+      <p class="status" id="status" role="status"></p>
+
+      <div class="wish" id="wish" hidden>
+        <h2 class="wish-big">Wish made.</h2>
+        <p class="wish-sub">Now go guard the cake.</p>
+        <button class="relight" id="relight" type="button">Relight the candles</button>
+      </div>
+
+      <noscript>
+        <style>.candle, .relight, .drift-toggle { display: none; }</style>
+        <p class="status" role="status">Three candles lit — the wish part needs JavaScript, so imagine three puffs of air.</p>
+      </noscript>
+    </section>
+
+    <aside class="note">
+      <p>You, another year in: may this one bring slow mornings, loud laughter, and exactly enough cake. If it skimps, come back and blow the candles out again — this page is generous like that.</p>
+      <p class="sig">— someone who’s very glad you were born</p>
+    </aside>
+
+    <footer class="site-foot">
+      <button class="drift-toggle" id="drift" type="button">Hold it still</button>
+      <p>Made by hand — flour, frosting, and a little code.</p>
+    </footer>
+  </main>
+
+  <div id="confetti" aria-hidden="true"></div>
+
+  <script>
+    (() => {
+      'use strict';
+      const $ = (id) => document.getElementById(id);
+
+      /* Personalize via ?to=Name&age=30 — set through textContent, never injected as HTML. */
+      const params = new URLSearchParams(location.search);
+      const name = (params.get('to') || '').replace(/\s+/g, ' ').trim().slice(0, 40);
+      if (name) {
+        $('who').textContent = name;
+        document.title = `Happy birthday, ${name}`;
+      }
+      const age = Number.parseInt(params.get('age') ?? '', 10);
+      if (Number.isInteger(age) && age > 0 && age <= 150) {
+        $('subline').textContent = `Lap ${age} around the sun. Cake first, questions later.`;
+      }
+
+      const candles = [...document.querySelectorAll('.candle')];
+      const status = $('status');
+      const wish = $('wish');
+      const relight = $('relight');
+      const cake = $('cake');
+      const layer = $('confetti');
+      const driftBtn = $('drift');
+      const reduced = matchMedia('(prefers-reduced-motion: reduce)');
+      const CONFETTI = ['var(--coral)', 'var(--teal)', 'var(--coral-soft)'];
+
+      const litCount = () =>
+        candles.filter((c) => c.getAttribute('aria-pressed') === 'false').length;
+
+      function burst() {
+        if (reduced.matches) return;
+        const box = cake.getBoundingClientRect();
+        const x = box.left + box.width / 2;
+        const y = box.top + box.height * 0.35;
+        for (let i = 0; i < 90; i++) {
+          const bit = document.createElement('span');
+          bit.className = Math.random() < 0.35 ? 'confetto round' : 'confetto';
+          bit.style.background = CONFETTI[i % CONFETTI.length];
+          bit.style.left = `${x}px`;
+          bit.style.top = `${y}px`;
+          layer.append(bit);
+          const angle = Math.random() * Math.PI; // upward hemisphere
+          const speed = 240 + Math.random() * 340;
+          const dx = Math.cos(angle) * speed;
+          const up = Math.sin(angle) * speed;
+          const drop = 300 + Math.random() * 220;
+          const spin = (Math.random() - 0.5) * 720;
+          bit
+            .animate(
+              [
+                { translate: '0 0', rotate: '0deg', opacity: 1 },
+                { translate: `${dx * 0.7}px ${-up}px`, rotate: `${spin / 2}deg`, offset: 0.45 },
+                { translate: `${dx}px ${drop - up}px`, rotate: `${spin}deg`, opacity: 0 },
+              ],
+              { duration: 1200 + Math.random() * 800, easing: 'cubic-bezier(0.15, 0.6, 0.45, 1)' }
+            )
+            .finished.then(() => bit.remove())
+            .catch(() => bit.remove());
+        }
+      }
+
+      candles.forEach((candle) => {
+        candle.addEventListener('click', () => {
+          if (candle.getAttribute('aria-pressed') === 'true') return;
+          candle.setAttribute('aria-pressed', 'true');
+          const left = litCount();
+          status.textContent =
+            left === 2 ? 'Two candles still burning.'
+            : left === 1 ? 'One candle left.'
+            : 'All out. Wish made.';
+          if (left === 0) {
+            wish.hidden = false;
+            wish.classList.add('show');
+            burst();
+            relight.focus();
+          }
+        });
+      });
+
+      relight.addEventListener('click', () => {
+        candles.forEach((c) => c.setAttribute('aria-pressed', 'false'));
+        wish.hidden = true;
+        wish.classList.remove('show');
+        status.textContent = 'Lit again — take two.';
+        candles[1].focus();
+      });
+
+      /* Persistent motion (flames, balloons, bunting) has a visible pause control — WCAG 2.2.2. */
+      let drifting = !reduced.matches;
+      let userChose = false;
+      const applyDrift = () => {
+        document.documentElement.dataset.drift = drifting ? 'on' : 'off';
+        driftBtn.textContent = drifting ? 'Hold it still' : 'Let it drift';
+      };
+      applyDrift();
+      driftBtn.addEventListener('click', () => {
+        drifting = !drifting;
+        userChose = true;
+        applyDrift();
+      });
+      reduced.addEventListener('change', () => {
+        if (!userChose) {
+          drifting = !reduced.matches;
+          applyDrift();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
